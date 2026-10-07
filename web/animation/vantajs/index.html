@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VantaJS Showcase</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #0e1626;
+    --panel-2: #131e33;
+    --line: #22304d;
+    --text: #e8eefc;
+    --muted: #8fa0c4;
+    --accent: #4df0c4;
+    --accent-2: #6a8bff;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow-x: hidden;
+  }
+  a { color: var(--accent); }
+  .wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
+  code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+
+  /* Hero */
+  .hero { position: relative; min-height: 100svh; display: grid; place-items: center; text-align: center; }
+  .hero .inner { position: relative; z-index: 1; padding: 24px 16px; pointer-events: none; }
+  .hero .inner > * { pointer-events: auto; }
+  .eyebrow { letter-spacing: .18em; text-transform: uppercase; font-size: .78rem; color: var(--accent); }
+  h1 { font-size: clamp(2.6rem, 9vw, 6rem); line-height: 1; margin: .3em 0 .25em; letter-spacing: -.03em; }
+  .lead { max-width: 560px; margin: 0 auto 1.8em; color: #c5d1ee; font-size: 1.1rem; }
+  .btn {
+    display: inline-block; padding: .8em 1.5em; border-radius: 999px; border: 0; cursor: pointer;
+    background: var(--accent); color: #04120d; font: 600 .95rem inherit; font-family: inherit; text-decoration: none;
+  }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn:focus-visible, select:focus-visible, input:focus-visible, .card:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+
+  section { padding: 88px 0; }
+  h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0 0 .3em; letter-spacing: -.02em; }
+  .sub { color: var(--muted); margin: 0 0 2em; max-width: 60ch; }
+
+  /* Gallery */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .card {
+    position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--line); background: var(--panel); cursor: pointer; padding: 0; color: inherit; text-align: left;
+    transition: transform .2s, border-color .2s;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent-2); }
+  .card .bg { position: absolute; inset: 0; }
+  .card .label {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 14px 12px; z-index: 1;
+    background: linear-gradient(transparent, rgba(0,0,0,.7)); display: flex; justify-content: space-between; align-items: end;
+    pointer-events: none;
+  }
+  .card .label b { font-size: 1.05rem; }
+  .card .label span { font-size: .75rem; color: #cbd5ee; opacity: .85; }
+
+  /* Playground */
+  .play { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+  .controls { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; }
+  .controls label { display: grid; gap: 6px; font-size: .82rem; color: var(--muted); }
+  .controls .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .controls .row output { color: var(--text); font-variant-numeric: tabular-nums; }
+  select, input[type=range], input[type=color] { width: 100%; }
+  select { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 9px; font: inherit; }
+  input[type=color] { height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); padding: 2px; cursor: pointer; }
+  input[type=range] { accent-color: var(--accent); }
+  .stage { position: relative; min-height: 460px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--panel); }
+  .stage .bg { position: absolute; inset: 0; }
+  pre {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; overflow-x: auto; font-size: .85rem; margin: 0; color: #cfe0ff;
+  }
+  .codebar { display: flex; justify-content: space-between; align-items: center; margin: 24px 0 8px; color: var(--muted); font-size: .85rem; }
+  .codebar .btn { padding: .45em 1em; font-size: .8rem; }
+
+  /* Modal */
+  dialog { border: 0; padding: 0; background: transparent; width: 100%; height: 100%; max-width: none; max-height: none; }
+  dialog::backdrop { background: rgba(0,0,0,.85); }
+  .modal { position: absolute; inset: 0; }
+  .modal .bg { position: absolute; inset: 0; }
+  .modal .close { position: absolute; top: 16px; right: 16px; z-index: 2; }
+  .modal .title { position: absolute; left: 24px; bottom: 24px; z-index: 2; font-size: 2rem; font-weight: 700; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+
+  .usage { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  .nogl { padding: 24px; text-align: center; color: var(--muted); }
+  footer { padding: 48px 0 64px; color: var(--muted); border-top: 1px solid var(--line); text-align: center; font-size: .9rem; }
+
+  @media (max-width: 800px) {
+    .play, .usage { grid-template-columns: 1fr; }
+    .stage { min-height: 340px; order: -1; }
+    section { padding: 64px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero-bg">
+  <div class="inner">
+    <div class="eyebrow">WebGL animated backgrounds</div>
+    <h1>VantaJS</h1>
+    <p class="lead">Drop a living, mouse-reactive 3D background behind any element with a single function call.</p>
+    <a class="btn" href="#effects">Explore effects</a>
+    <a class="btn ghost" href="#playground">Open playground</a>
+  </div>
+</header>
+
+<main>
+  <section id="effects">
+    <div class="wrap">
+      <h2>The effects</h2>
+      <p class="sub">Each card is a live Vanta instance, created as it scrolls into view and destroyed when it leaves. Click one for full screen.</p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="playground" style="background: linear-gradient(var(--bg), #0a1120 40%, var(--bg));">
+    <div class="wrap">
+      <h2>Playground</h2>
+      <p class="sub">Tweak options and watch the instance update through <code>setOptions()</code>.</p>
+      <div class="play">
+        <div class="controls" id="controls"></div>
+        <div class="stage"><div class="bg" id="stage-bg"></div></div>
+      </div>
+      <div class="codebar"><span>Code for this configuration</span><button class="btn ghost" id="copy">Copy</button></div>
+      <pre id="code"></pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Using it</h2>
+      <p class="sub">Include three.js, the effect script, then initialise on any element.</p>
+      <div class="usage">
+<pre>&lt;script src="three.min.js"&gt;&lt;/script&gt;
+&lt;script src="vanta.net.min.js"&gt;&lt;/script&gt;
+
+&lt;div id="bg"&gt;&lt;/div&gt;</pre>
+<pre>const effect = VANTA.NET({
+  el: "#bg",
+  mouseControls: true,
+  touchControls: true,
+  color: 0x4df0c4
+})
+
+// later
+effect.setOptions({ color: 0xff3366 })
+effect.destroy()</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="modal">
+  <div class="modal">
+    <div class="bg" id="modal-bg"></div>
+    <button class="btn close" id="close">Close ✕</button>
+    <div class="title" id="modal-title"></div>
+  </div>
+</dialog>
+
+<footer>
+  Built with <a href="https://www.vantajs.com/" target="_blank" rel="noopener">VantaJS</a> and three.js ·
+  <a href="https://github.com/tengbao/vanta" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<script>
+(() => {
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/";
+  const THREE_URL = CDN + "three.js/r134/three.min.js";
+  const vantaUrl = n => `${CDN}vanta/0.5.24/vanta.${n}.min.js`;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Effect catalogue: label, blurb, colour options and sliders (with defaults).
+  const FX = {
+    net:   { name: "Net",   blurb: "Linked points",
+             colors: { color: 0x4df0c4, backgroundColor: 0x0b1020 },
+             sliders: { points: [3, 20, 1, 10], maxDistance: [10, 40, 1, 20], spacing: [8, 30, 1, 15] } },
+    birds: { name: "Birds", blurb: "Flocking boids",
+             colors: { backgroundColor: 0x07192f, color1: 0xff0000, color2: 0x00d1ff },
+             sliders: { birdSize: [0.5, 4, 0.1, 1], wingSpan: [10, 40, 1, 30], quantity: [1, 5, 1, 3], separation: [10, 100, 1, 20] } },
+    fog:   { name: "Fog",   blurb: "Drifting colour mist",
+             colors: { highlightColor: 0xffc300, midtoneColor: 0xff1f00, lowlightColor: 0x2d00ff, baseColor: 0xffebeb },
+             sliders: { blurFactor: [0.1, 0.9, 0.05, 0.6], speed: [0, 5, 0.1, 1], zoom: [0.5, 3, 0.1, 1] } },
+    waves: { name: "Waves", blurb: "Shaded 3D ocean",
+             colors: { color: 0x005588 },
+             sliders: { shininess: [0, 150, 1, 30], waveHeight: [1, 40, 1, 15], waveSpeed: [0, 3, 0.05, 1], zoom: [0.5, 2, 0.05, 0.75] } },
+    clouds:{ name: "Clouds",blurb: "Raymarched sky",
+             colors: { skyColor: 0x68b8d7, cloudColor: 0xadc1de, cloudShadowColor: 0x183550, sunColor: 0xff9919 },
+             sliders: { speed: [0, 5, 0.1, 1] } },
+    cells: { name: "Cells", blurb: "Organic cell noise",
+             colors: { color1: 0x008f00, color2: 0xf2e735 },
+             sliders: { size: [0.5, 5, 0.1, 1.5], speed: [0, 5, 0.1, 1] } },
+    rings: { name: "Rings", blurb: "Concentric rotation",
+             colors: { color: 0x88ff00, backgroundColor: 0x202428 },
+             sliders: {} },
+    halo:  { name: "Halo",  blurb: "Glowing aura",
+             colors: { baseColor: 0x001a59, backgroundColor: 0x000000 },
+             sliders: { amplitudeFactor: [0.5, 3, 0.1, 1], size: [0.5, 3, 0.1, 1] } },
+    dots:  { name: "Dots",  blurb: "Pulsing dot field",
+             colors: { color: 0xff8820, color2: 0xff8820, backgroundColor: 0x222222 },
+             sliders: { size: [1, 8, 0.1, 3], spacing: [15, 80, 1, 35] } }
+  };
+  const keys = Object.keys(FX);
+  const defaults = k => ({
+    ...FX[k].colors,
+    ...Object.fromEntries(Object.entries(FX[k].sliders).map(([o, s]) => [o, s[3]]))
+  });
+
+  // Script loading (three first, each effect once)
+  const loading = {};
+  const loadScript = src => loading[src] ??= new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error("Failed to load " + src));
+    document.head.appendChild(s);
+  });
+  const ready = async k => {
+    await loadScript(THREE_URL);
+    await loadScript(vantaUrl(k));
+    return window.VANTA[k.toUpperCase()];
+  };
+
+  const webgl = (() => { try { return !!document.createElement("canvas").getContext("webgl"); } catch { return false; } })();
+  const fail = (el, msg) => { el.innerHTML = `<div class="nogl">${msg}</div>`; };
+
+  const baseOpts = () => ({
+    mouseControls: true, touchControls: true, gyroControls: false,
+    minHeight: 200, minWidth: 200, scale: 1, scaleMobile: 1
+  });
+
+  async function start(key, el, extra = {}) {
+    if (!webgl) { fail(el, "WebGL isn't available in this browser."); return null; }
+    try {
+      const ctor = await ready(key);
+      return ctor({ el, ...baseOpts(), ...defaults(key), ...extra });
+    } catch (e) { fail(el, "Couldn't load this effect."); console.error(e); return null; }
+  }
+
+  // Hero
+  start("net", document.getElementById("hero-bg"), { color: 0x4df0c4, backgroundColor: 0x070b14, points: 12, maxDistance: 22 });
+
+  // Gallery
+  const grid = document.getElementById("grid");
+  const modal = document.getElementById("modal");
+  const live = new Map();
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      const k = e.target.dataset.fx, bg = e.target.querySelector(".bg");
+      if (e.isIntersecting && !live.has(k)) {
+        live.set(k, null);
+        start(k, bg).then(fx => { if (live.has(k)) live.set(k, fx); else fx?.destroy(); });
+      } else if (!e.isIntersecting && live.has(k)) {
+        live.get(k)?.destroy(); live.delete(k);
+      }
+    }
+  }, { rootMargin: "120px" });
+
+  for (const k of keys) {
+    const c = document.createElement("button");
+    c.className = "card"; c.dataset.fx = k; c.type = "button";
+    c.setAttribute("aria-label", `${FX[k].name}: open full screen`);
+    c.innerHTML = `<div class="bg"></div><div class="label"><b>${FX[k].name}</b><span>${FX[k].blurb}</span></div>`;
+    c.addEventListener("click", () => openModal(k));
+    grid.appendChild(c); io.observe(c);
+  }
+
+  // Modal
+  let modalFx = null;
+  async function openModal(k) {
+    document.getElementById("modal-title").textContent = FX[k].name;
+    const bg = document.getElementById("modal-bg"); bg.innerHTML = "";
+    modal.showModal();
+    modalFx = await start(k, bg);
+  }
+  modal.addEventListener("close", () => { modalFx?.destroy(); modalFx = null; });
+  document.getElementById("close").addEventListener("click", () => modal.close());
+
+  // Playground
+  const sel = document.createElement("select");
+  sel.setAttribute("aria-label", "Effect");
+  keys.forEach(k => sel.add(new Option(FX[k].name, k)));
+  const controls = document.getElementById("controls");
+  const stageBg = document.getElementById("stage-bg");
+  const codeEl = document.getElementById("code");
+  let pfx = null, cur = "net", vals = defaults("net"), token = 0;
+
+  const hex = n => "#" + n.toString(16).padStart(6, "0");
+  const hexLit = n => "0x" + n.toString(16).padStart(6, "0");
+
+  function renderCode() {
+    const lines = Object.entries(vals).map(([o, v]) =>
+      `  ${o}: ${FX[cur].colors[o] !== undefined ? hexLit(v) : v}`);
+    codeEl.textContent =
+`VANTA.${cur.toUpperCase()}({
+  el: "#bg",
+  mouseControls: true,
+  touchControls: true,
+${lines.join(",\n")}
+})`;
+  }
+
+  function buildControls() {
+    controls.innerHTML = "";
+    const l = document.createElement("label"); l.append("Effect", sel); controls.appendChild(l);
+    for (const o of Object.keys(FX[cur].colors)) {
+      const lab = document.createElement("label");
+      const inp = Object.assign(document.createElement("input"), { type: "color", value: hex(vals[o]) });
+      inp.addEventListener("input", () => update(o, parseInt(inp.value.slice(1), 16)));
+      lab.append(o, inp); controls.appendChild(lab);
+    }
+    for (const [o, [min, max, step]] of Object.entries(FX[cur].sliders)) {
+      const lab = document.createElement("label");
+      const out = document.createElement("output"); out.textContent = vals[o];
+      const row = document.createElement("div"); row.className = "row"; row.append(o, out);
+      const inp = Object.assign(document.createElement("input"), { type: "range", min, max, step, value: vals[o] });
+      inp.addEventListener("input", () => { out.textContent = inp.value; update(o, parseFloat(inp.value)); });
+      lab.append(row, inp); controls.appendChild(lab);
+    }
+  }
+
+  function update(o, v) {
+    vals[o] = v; renderCode();
+    pfx?.setOptions({ [o]: v });
+  }
+
+  async function mountPlayground(k) {
+    const t = ++token;
+    cur = k; vals = defaults(k); sel.value = k;
+    buildControls(); renderCode();
+    pfx?.destroy(); pfx = null; stageBg.innerHTML = "";
+    const fx = await start(k, stageBg);
+    if (t !== token) fx?.destroy(); else pfx = fx;
+  }
+  sel.addEventListener("change", () => mountPlayground(sel.value));
+
+  // Only boot the playground when it nears the viewport
+  new IntersectionObserver((e, ob) => {
+    if (e[0].isIntersecting) { ob.disconnect(); mountPlayground("net"); }
+  }, { rootMargin: "200px" }).observe(document.getElementById("playground"));
+  buildControls(); renderCode();
+
+  document.getElementById("copy").addEventListener("click", async ev => {
+    try { await navigator.clipboard.writeText(codeEl.textContent); ev.target.textContent = "Copied!"; }
+    catch { ev.target.textContent = "Press Ctrl+C"; }
+    setTimeout(() => ev.target.textContent = "Copy", 1500);
+  });
+})();
+</script>
+</body>
+</html>
